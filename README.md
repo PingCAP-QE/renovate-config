@@ -1,11 +1,11 @@
-# PingCAP-QE Renovate configuration
+# Organization-wide Renovate configuration
 
 [The inherited configuration](org-inherited-config.json) pins GitHub Actions in `steps[].uses` to full commit SHAs and keeps them up to date through pull requests. Pilot repositories can use this configuration without adding a local `renovate.json`.
 
 ## Roll out to a pilot repository
 
-1. In the PingCAP-QE organization settings, open **Third-party Access → GitHub Apps → Mend Renovate → Configure**. Confirm the app can access both this private configuration repository and the pilot repository. Pick a pilot with at least one action referenced by a tag, such as `actions/checkout@v4`. [GitHub App repository access](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps#modifying-repository-access)
-2. With app access in place, merge a commit that changes `org-inherited-config.json` on `main`. Mend enables organization inheritance when it detects a commit to that file. A formatting-only change to the JSON is enough to give Mend a new change to detect while preserving the configuration values. [Mend inherited configuration](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/#inherited-config)
+1. In the GitHub organization that owns this `renovate-config` repository, open **Third-party Access → GitHub Apps → Mend Renovate → Configure** in the organization settings. Confirm the app can access both the configuration repository and the pilot repository. Pick a pilot with at least one action referenced by a tag, such as `actions/checkout@v4`. [GitHub App repository access](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps#modifying-repository-access)
+2. With app access in place, merge a commit that changes `org-inherited-config.json` on this repository's default branch. Mend enables organization inheritance when it detects a commit to that file. A formatting-only change to the JSON is enough to give Mend a new change to detect while preserving the configuration values. [Mend inherited configuration](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/#inherited-config)
 3. Set the pilot repository to **Interactive** in the [Mend Developer Portal](https://developer.mend.io/). After its next run, open **Recent jobs**, select the latest job, and look for `Inherited config` in the debug log. Confirm the configuration includes `onboarding: false` and `requireConfig: optional`.
 4. Review the pinning PR. The `uses:` line should contain the action's full commit SHA and the original tag as a comment for a pin-only change. Check that CI passes before expanding to more repositories.
 
