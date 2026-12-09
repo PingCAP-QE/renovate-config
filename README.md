@@ -1,15 +1,15 @@
 # Organization-wide Renovate configuration
 
-[The inherited configuration](org-inherited-config.json) pins GitHub Actions in `steps[].uses` to full commit SHAs and keeps them up to date through pull requests. Pilot repositories can use this configuration without adding a local `renovate.json`.
+[The inherited configuration](org-inherited-config.json) pauses automatic onboarding while repositories with their own Renovate config continue using their existing dependency managers.
 
-## Roll out to a pilot repository
+## Verify existing dependency updates
 
-1. In the GitHub organization that owns this `renovate-config` repository, open **Third-party Access → GitHub Apps → Mend Renovate → Configure** in the organization settings. Confirm the app can access both the configuration repository and the pilot repository. Pick a pilot with at least one action referenced by a tag, such as `actions/checkout@v4`. [GitHub App repository access](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps#modifying-repository-access)
-2. With app access in place, merge a commit that changes `org-inherited-config.json` on this repository's default branch. Mend enables organization inheritance when it detects a commit to that file. A formatting-only change to the JSON is enough to give Mend a new change to detect while preserving the configuration values. [Mend inherited configuration](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/#inherited-config)
-3. Set the pilot repository to **Interactive** in the [Mend Developer Portal](https://developer.mend.io/). After its next run, open **Recent jobs**, select the latest job, and look for `Inherited config` in the debug log. Confirm the configuration includes `onboarding: false` and `requireConfig: optional`.
-4. Review the pinning PR. The `uses:` line should contain the action's full commit SHA and the original tag as a comment for a pin-only change. Check that CI passes before expanding to more repositories.
+1. In the GitHub organization settings, open **Third-party Access → GitHub Apps → Mend Renovate → Configure**. Confirm the app can access this `renovate-config` repository and the repository you are checking. [GitHub App repository access](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps#modifying-repository-access)
+2. After a change to `org-inherited-config.json` reaches the default branch, open the repository's **Recent jobs** in the [Mend Developer Portal](https://developer.mend.io/). In the job's debug log, find `Inherited config` and check that dependency extraction includes the managers the repository already uses. [Mend inherited configuration](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/#inherited-config)
+3. After the next Interactive run, check whether Renovate has proposed replacements for any autoclosed PRs that are still needed. Replacement PRs may use different versions or groupings. [Renovate pull request behavior](https://docs.renovatebot.com/key-concepts/pull-requests/)
 
-## Troubleshoot
+## Run a GitHub Actions pilot
 
-- **A `Configure Renovate` PR adds `renovate.json`.** Check the pilot's latest job for `Inherited config`. If it is missing, confirm app access, then merge another commit that touches `org-inherited-config.json`. Once inheritance is verified, close any outstanding setup PR unmerged to keep configuration centralized.
-- **The job loads the configuration but opens no pinning PR.** Check whether the log shows `dryRun: lookup` and switch the pilot to **Interactive** if it is in Silent mode. Check that the pilot's default branch contains a tag-based action reference under `steps[].uses`. [Mend modes and job logs](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/)
+1. Choose a repository with at least one action referenced by a tag in `steps[].uses`, such as `actions/checkout@v4`.
+2. Scope the pilot rule to that repository. Set `pinDigests: true` for `matchManagers: ["github-actions"]` and `matchDepTypes: ["action"]`. If the rule is defined centrally, use `matchRepositories` to identify the pilot. Keep each repository's existing manager selection. [GitHub Actions pinning and updates](https://docs.renovatebot.com/modules/manager/github-actions/#digest-pinning-and-updating) · [Repository matching](https://docs.renovatebot.com/configuration-options/#packagerulesmatchrepositories)
+3. Check the job log for the existing managers before running the pilot in **Interactive** mode. Review the pinning PR and check that CI passes. [Mend modes and job logs](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/)
