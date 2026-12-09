@@ -1,5 +1,23 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-inherited-schema.json",
-  "onboarding": false,
-  "requireConfig": "required"
+  "packageRules": [
+    {
+      "matchRepositories": ["PingCAP-QE/go-sqlsmith"],
+      "matchManagers": ["!github-actions"],
+      "enabled": false
+    },
+    {
+      "matchRepositories": ["PingCAP-QE/go-sqlsmith"],
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["!action"],
+      "enabled": false
+    },
+    {
+      "matchRepositories": ["PingCAP-QE/go-sqlsmith"],
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "pinDigests": true,
+      "automerge": false
+    }
+  ]
 }
